@@ -121,16 +121,17 @@ end)
   --     `&String`) to `StorageCredentials::access_key`, which needs `Into<azure_core::auth::Secret>`;
   --     azure_storage 0.21 implements that for `String`/`&str`, not `&String` (E0277). Both renders
   --     select Azure Blob, so both fail on it.
-  --   * Pulsar: the `pulsar` crate's build script runs prost-build, which needs `protoc`, and the
-  --     production Dockerfile's builder stage does not install protobuf-compiler.
+  --   The Pulsar case also needed `protoc` for the `pulsar` crate's build script (prost-build);
+  --   both Dockerfiles' builder stages now install protobuf-compiler, as rust-grpc's do.
+  --   Graduation: once rust-resource-azure-blob-library's fix is released (its `v1` tag moves),
+  --   both cases pass and their `promises` keys are dropped.
 local FULL_RESOURCES = {
   { project = "kafka-service",  persistence = "PostgreSQL", messaging = "Kafka",  access = "produce",
     promises = "the Kafka render compiles: the Azure Blob crate passes a &String where Into<Secret> "
       .. "is needed (YP6M-5227)" },
   { project = "pulsar-service", persistence = "MySQL",      messaging = "Pulsar", access = "consume",
     promises = "the Pulsar render compiles: the Azure Blob crate passes a &String where"
-      .. " Into<Secret> is needed, and"
-      .. " the builder image has no protoc for the pulsar crate's build script (YP6M-5227)" },
+      .. " Into<Secret> is needed (YP6M-5227)" },
 }
 for _, v in ipairs(FULL_RESOURCES) do
   local s = p6m.spec{
